@@ -1,6 +1,5 @@
 const {ApplicationCommandType, ApplicationCommandOptionType, EmbedBuilder, PermissionFlagsBits, PermissionsBitField} = require('discord.js')
 const wait = require('node:timers/promises').setTimeout
-const {query} = require('../../database')
 
 module.exports = {
     name: 'clear',

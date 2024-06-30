@@ -15,5 +15,8 @@ module.exports = {
         //     name: "關於我在無意間被隔壁的天使變成廢柴這件事",
         //     type: ActivityType.Watching
         // })
+
+        const channel = client.channels.cache.get('')
+        channel.send("```" + client.user.tag + "已上線✅```")
     }
 }

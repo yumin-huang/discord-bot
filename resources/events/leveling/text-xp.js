@@ -34,22 +34,8 @@ module.exports = {
 
         const userData = (await query('select level, experience, total_experience from users where user_id = ?', [msgUser.id]))[0] || {level: 1, experience: 0, total_experience: 0}
 
-        let intialLevel = userData.level
-        userData.experience += expToGive
-        userData.total_experience += expToGive
-        while (userData.experience>=Level.required(userData.level)) {
-            userData.experience-=Level.required(userData.level)
-            userData.level += 1
-        }
+        Level.add(msgUser, userData, expToGive, true)
 
-        await query(`INSERT INTO users (user_id, user_name, level, experience, total_experience) VALUES (?, ?, ?, ?, ?) 
-        ON DUPLICATE KEY UPDATE user_name = VALUES(user_name), level = VALUES(level), experience = VALUES(experience), total_experience = VALUES(total_experience)`, 
-        [msgUser.id, msgUser.username, userData.level, userData.experience, userData.total_experience])
-
-        if (userData.level>intialLevel) {
-            const systemChannel = client.channels.cache.get(config.channel.system)
-            systemChannel.send(`恭喜 <@${msgUser.id}>，你已升級至${userData.level}等!`)
-        }
         addCooldown(msgUser.id)
     }
 }
