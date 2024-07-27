@@ -1,6 +1,8 @@
 const {ApplicationCommandType, ApplicationCommandOptionType, EmbedBuilder} = require('discord.js')
 const {query} = require('../../database')
 const config = require('../../../config.json')
+const { request } = require('undici')
+const {createCanvas, Image, loadImage} = require('@napi-rs/canvas')
 
 module.exports = {
     name: 'statistics-get',
