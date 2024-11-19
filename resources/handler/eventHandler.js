@@ -13,7 +13,7 @@ module.exports = (client) => {
             const eventfilePath = path.join(eventsPath, eventFile)
             const event = require(eventfilePath)
             
-            if (event.name&&event.execute&&folder!=='music') {
+            if (event.name&&event.execute) {
                 if (event.once) {
                     client.once(event.name, (...args) => event.execute(...args, client))
                 } else {

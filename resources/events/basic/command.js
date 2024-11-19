@@ -44,7 +44,7 @@ module.exports = {
                 new EmbedBuilder()
                 .setColor(0xDCDC00)
                 .setTitle("指令冷卻中")
-                .setDescription(`${interaction.commandName}這個指令正在冷卻，請等待一分鐘。`)
+                .setDescription(`${interaction.commandName}這個指令正在冷卻，請稍後。`)
             ],
             ephemeral: true
         })

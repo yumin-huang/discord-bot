@@ -2,7 +2,7 @@
     "token": "",
     "guildID": "",
     "clientID": "",
-    "devs": [""],
+    "devs": ["", ""],
 
     "role": {
         "booster": "",
@@ -22,10 +22,15 @@
     
     "channel": {
         "system": "",
-        "record": "",
         "afkVoice": "",
+        "gpt": "",
 
-        "joinedServer": "",
-        "leftServer": ""
+        "record": {
+            "joinedServer": "",
+            "leftServer": "",
+            "voice": "",
+            "text": ""
+
+        }
     }
 }

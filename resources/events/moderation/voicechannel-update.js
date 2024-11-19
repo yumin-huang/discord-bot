@@ -1,4 +1,4 @@
-const {Events, Client, EmbedBuilder, Message, PermissionFlagsBits, PermissionsBitField} = require('discord.js')
+const {Events, Client, EmbedBuilder, Message, PermissionsBitField} = require('discord.js')
 const config = require('../../../config.json')
 const client = require('../../../main')
 const userVoice = new Map()
@@ -28,7 +28,6 @@ const timeoutCheck = async (guild, userID, timestamp) => {
     }
 }
 
-
 module.exports = {
     name: Events.VoiceStateUpdate,
     execute: async (oldState, newState) => {
@@ -37,14 +36,14 @@ module.exports = {
         if (oldState.channelId===null&&newState.channelId!==null) {
             const vcUser = newState.member.user
             const vcChannel = newState.channel
-            const channel = client.channels.cache.get(config.channel.record)
+            const channel = client.channels.cache.get(config.channel.record.voice)
             let timestamp = new Date()
 
             channel.send({embeds: [
                 new EmbedBuilder()
                 .setColor(0x00DC00)
                 .setAuthor({ name: vcUser.username, iconURL: vcUser.avatarURL()})
-                .setDescription(`${vcUser} **加入了語音頻道** ${vcChannel}(${newState.channelId})`)
+                .setDescription(`使用者: ${vcUser}\n操作: 加入\n頻道: ${vcChannel}`)
                 .setTimestamp()
             ]})
 
@@ -55,14 +54,14 @@ module.exports = {
         if (oldState.channelId!==null&&newState.channelId===null) {
             const vcUser = oldState.member.user
             const vcChannel = oldState.channel
-            const channel = client.channels.cache.get(config.channel.record)
+            const channel = client.channels.cache.get(config.channel.record.voice)
             let timestamp = new Date()
 
             channel.send({embeds: [
                 new EmbedBuilder()
                 .setColor(0xDC0000)
                 .setAuthor({ name: vcUser.username, iconURL: vcUser.avatarURL()})
-                .setDescription(`${vcUser} **離開了語音頻道** ${vcChannel}(${oldState.channelId})`)
+                .setDescription(`使用者: ${vcUser}\n操作: 退出\n頻道: ${vcChannel}`)
                 .setTimestamp()
             ]})
 
@@ -72,14 +71,14 @@ module.exports = {
         // 切換語音頻道
         if (oldState.channelId!==null&&newState.channelId!==null&&newState.channelId!==oldState.channelId&&(oldState.member.user.id===newState.member.user.id)) {
             const vcUser = oldState.member.user
-            const channel = client.channels.cache.get(config.channel.record)
+            const channel = client.channels.cache.get(config.channel.record.voice)
             let timestamp = new Date()
 
             channel.send({embeds: [
                 new EmbedBuilder()
                 .setColor(0xDC0000)
                 .setAuthor({ name: vcUser.username, iconURL: vcUser.avatarURL()})
-                .setDescription(`${vcUser} 從 ${oldState.channel}(${oldState.channelId}) 切換至 ${newState.channel}${newState.channelId}`)
+                .setDescription(`使用者: ${vcUser}\n操作: 切換\n舊頻道: ${oldState.channel}\n新頻道: ${newState.channel}`)
                 .setTimestamp()
             ]})
 

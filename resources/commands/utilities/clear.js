@@ -7,7 +7,7 @@ module.exports = {
     type: ApplicationCommandType.ChatInput,
     default_member_permissions: PermissionFlagsBits.Administrator,
     cooldown: 5,
-    devs_only: true,
+    devs_only: false,
     
     options: [
         {

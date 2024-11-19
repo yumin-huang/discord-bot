@@ -10,25 +10,23 @@ module.exports = {
     name: Events.MessageUpdate,
     execute: async (oldMessage, newMessage) => {
 
-        console.log(oldMessage.content)
-        console.log(newMessage.content)
-
-        if (oldMessage.content==null||newMessage.content==null) return
+        if (!oldMessage.content||!newMessage.content) return
         if (oldMessage.content===newMessage.content) return
-
+        if (oldMessage.content.length>=1024||newMessage.content.length>=1024) return
         const msgUser = newMessage.author
         const msgChannel = newMessage.channel
-        const channel = client.channels.cache.get(config.channel.record)
+        const channel = client.channels.cache.get("")
 
         channel.send({embeds: [
             new EmbedBuilder()
             .setColor(0xEFBC21)
             .setAuthor({ name: msgUser.username, iconURL: msgUser.avatarURL()})
             .setDescription(`**${msgUser} 編輯了發送於 ${msgChannel} 的一則訊息**\n${newMessage.url}`)
-            .addFields({name: '舊訊息', value: `${oldMessage}`})
-            .addFields({name: '新訊息', value: `${newMessage}`})
+            .addFields({name: '舊訊息',     value: `${oldMessage.content}`})
+            .addFields({name: '新訊息',     value: `${newMessage.content}`})
+            .addFields({name: '訊息編號',   value: "```" + `${oldMessage.id}` + "```"})
             .setTimestamp()
-            .setFooter({text: "訊息編輯紀錄-Beta測試"})
+            .setFooter({text: "訊息編輯紀錄"})
         ]})
     }
 }

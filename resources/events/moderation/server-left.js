@@ -9,14 +9,31 @@ const client = require('../../../main')
 module.exports = {
     name: Events.GuildMemberRemove,
     execute: async (event) => {
-        console.log(event)
-        const channel = client.channels.cache.get(config.channel.leftServer)
+        const channel = client.channels.cache.get(config.channel.record.leftServer)
+        
+        let joinTimeDate = new Date(event.joinedTimestamp)
+        const year = joinTimeDate.getFullYear()
+        const month = String(joinTimeDate.getMonth()+1).padStart(2, '0')
+        const day = String(joinTimeDate.getDate()).padStart(2, '0')
+        const hour = String(joinTimeDate.getHours()).padStart(2, '0')
+        const minute = String(joinTimeDate.getMinutes()).padStart(2, '0')
+        const joinTime = `${year}-${month}-${day} ${hour}:${minute}`
+        console.log(event.user)
         channel.send({
             embeds: [
                 new EmbedBuilder()
                 .setColor(0x00DC00)
-                .setTitle("成員變更")
-                .setDescription(`<@${event.user.id}> 退出了伺服器`)
+                .setTitle(`${event.user.globalName} 退出了伺服器`)
+                .setThumbnail(event.user.displayAvatarURL())
+                .addFields(
+                    {name: "使用者" ,        value: `${event.user}`,                         inline: false},
+                    {name: "顯示名稱" ,      value: "`" + event.user.globalName + "`",       inline: true},
+                    {name: "使用者名稱" ,    value: "`" + event.user.username + "`",         inline: false},
+                    {name: "使用者ID" ,      value: "`" + event.user.id + "`",               inline: true},
+                    {name: "退出日期" ,      value: "`" + joinTime + "`",                    inline: false},
+                    {name: "是機器人" ,      value: (event.user.bot) ? "是" : "否",          inline: true},
+                    {name: "是系統" ,        value: (event.user.system) ? "是" : "否",       inline: false}                   
+                )
             ]
         })
     }

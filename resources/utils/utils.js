@@ -28,6 +28,7 @@ class Level {
     }
 
     static add = async (user, levelData, expAdd, notification) => {
+        
         let intialLevel = levelData.level
 
         levelData.experience += expAdd

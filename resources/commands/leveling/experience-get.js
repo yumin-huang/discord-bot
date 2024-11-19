@@ -35,7 +35,7 @@ module.exports = {
 
         let userData = (await query('select level, experience, total_experience from users where user_id = ?', [user.id]))[0]
         if (!userData) userData = { level: 1, experience: 0, total_experience: 0 }
-        
+
         // 背景
         const canvas = createCanvas(1000, 300)
         const ctx = canvas.getContext('2d')
