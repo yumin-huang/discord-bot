@@ -41,7 +41,7 @@ module.exports = {
 
             channel.send({embeds: [
                 new EmbedBuilder()
-                .setColor(0x00DC00)
+                .setColor(config.colour.con_green)
                 .setAuthor({ name: vcUser.username, iconURL: vcUser.avatarURL()})
                 .setDescription(`使用者: ${vcUser}\n操作: 加入\n頻道: ${vcChannel}`)
                 .setTimestamp()
@@ -59,7 +59,7 @@ module.exports = {
 
             channel.send({embeds: [
                 new EmbedBuilder()
-                .setColor(0xDC0000)
+                .setColor(config.colour.con_red)
                 .setAuthor({ name: vcUser.username, iconURL: vcUser.avatarURL()})
                 .setDescription(`使用者: ${vcUser}\n操作: 退出\n頻道: ${vcChannel}`)
                 .setTimestamp()
@@ -76,7 +76,7 @@ module.exports = {
 
             channel.send({embeds: [
                 new EmbedBuilder()
-                .setColor(0xDC0000)
+                .setColor(config.colour.con_orange)
                 .setAuthor({ name: vcUser.username, iconURL: vcUser.avatarURL()})
                 .setDescription(`使用者: ${vcUser}\n操作: 切換\n舊頻道: ${oldState.channel}\n新頻道: ${newState.channel}`)
                 .setTimestamp()

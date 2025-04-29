@@ -18,17 +18,6 @@ module.exports = {
         // })
 
 
-        // // 排程提示
-        // const executeTask = () => {
-        //     const testChannel = client.channels.cache.get("")
-        // }
-
-        // const times = ['0 17 * * *'];
-        
-        // times.forEach(time => {
-        //     schedule.scheduleJob(time, executeTask)
-        // })
-
         // 機器人啟動提示
         const channel = client.channels.cache.get('')
         channel.send("```" + client.user.tag + "已上線✅```")

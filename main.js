@@ -16,6 +16,7 @@ const client = new Client({
         GatewayIntentBits.DirectMessageReactions,
         GatewayIntentBits.DirectMessageTyping,
         GatewayIntentBits.DirectMessages,
+        GatewayIntentBits.GuildModeration,
         GatewayIntentBits.GuildEmojisAndStickers,
         GatewayIntentBits.GuildIntegrations,
         GatewayIntentBits.GuildInvites,
@@ -32,11 +33,15 @@ const client = new Client({
     ]
 })
 
+
+
+
 client.commands = new Collection()
 module.exports = client
 
 require('./resources/database').connect()
 require('./resources/handler/commandHandler')(client)
 require('./resources/handler/eventHandler')(client)
+// require('./music.js')
 
 client.login(token)

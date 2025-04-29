@@ -9,13 +9,14 @@ const client = require('../../../main')
 module.exports = {
     name: Events.MessageCreate,
     execute: async (msg) => {
-        if (msg.content.startsWith('!msg')) {
-            // for (let i=0;i<=9;i++) {
-            // setTimeout(() => {
-            //     const channel = client.channels.cache.get('')
-            //     channel.send(`@everyone R6`)
-            // }, 500)
-            // }
-        }
+        // if (msg.content.startsWith('!msg')) {
+        //     let time = 20
+        //     for (let i=0;i<time;i++) {
+        //     setTimeout(() => {
+        //         const channel = client.channels.cache.get('')
+        //         channel.send(`# <@ID> 快!`)
+        //     }, 1000)
+        //     }
+        // }
     }
 }

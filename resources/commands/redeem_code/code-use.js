@@ -74,7 +74,7 @@ module.exports = {
             ]
         })
 
-        if (!(await Role.has(user.id, result[0].user_groups))&&result[0].user_groups) return await interaction.editReply({
+        if (!(await Role.has(user.id, guild.id, result[0].user_groups))&&result[0].user_groups) return await interaction.editReply({
             embeds: [
                 new EmbedBuilder()
                 .setColor(0xDC0000)

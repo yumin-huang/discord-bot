@@ -18,16 +18,16 @@ module.exports = {
         const hour = String(joinTimeDate.getHours()).padStart(2, '0')
         const minute = String(joinTimeDate.getMinutes()).padStart(2, '0')
         const joinTime = `${year}-${month}-${day} ${hour}:${minute}`
-        console.log(event.user)
+
         channel.send({
             embeds: [
                 new EmbedBuilder()
-                .setColor(0x00DC00)
+                .setColor(config.colour.red)
                 .setTitle(`${event.user.globalName} 退出了伺服器`)
                 .setThumbnail(event.user.displayAvatarURL())
                 .addFields(
                     {name: "使用者" ,        value: `${event.user}`,                         inline: false},
-                    {name: "顯示名稱" ,      value: "`" + event.user.globalName + "`",       inline: true},
+                    {name: "顯示名稱" ,      value: "`" + (event.user.globalName||event.user.username) + "`",       inline: true},
                     {name: "使用者名稱" ,    value: "`" + event.user.username + "`",         inline: false},
                     {name: "使用者ID" ,      value: "`" + event.user.id + "`",               inline: true},
                     {name: "退出日期" ,      value: "`" + joinTime + "`",                    inline: false},

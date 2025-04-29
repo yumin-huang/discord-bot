@@ -29,8 +29,28 @@
             "joinedServer": "",
             "leftServer": "",
             "voice": "",
-            "text": ""
+            "text": "",
+            "moderation": "",
+            "userUpdate": ""
 
         }
+    },
+
+    "colour": {
+        "red": "#FF0000",
+        "green": "#00FF00",
+        "white": "#FFFFFF",
+        "blue": "#0143EB",
+        "light_blue": "#00E1F9",
+        "black": "#000000",
+        "orange": "#FAA401",
+        "yellow": "#F9E000",
+        
+        "con_red": "#F9735D",
+        "con_green": "#60EA91",
+        "con_blue": "#82D7EB",
+        "con_light_blue": "#70E1FF",
+        "con_orange": "#EBC98F",
+        "con_purple": "#D3A4EB"
     }
 }

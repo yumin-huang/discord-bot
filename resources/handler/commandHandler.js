@@ -27,9 +27,10 @@ const commandsHandling = (client) => {
             description:    command.description     || null,
             options:        command.options         || null,
             dm_permission:  command.dm_permission   || false,
-            devs_only:       command.devs_only        || false,
+            devs_only:       command.devs_only      || false,
             cooldown:       command.cooldown        || null,
             type:           command.type            || 1,
+            music:          command.music           || false,
             default_member_permissions: (command.default_member_permissions) ? toFormattedHexString(command.default_member_permissions) : null,
         }
 

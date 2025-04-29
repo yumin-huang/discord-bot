@@ -72,7 +72,7 @@ module.exports = {
         ctx.fillText(`Lv.${level}`, canvas.width-45, canvas.height/2-50)
 
         // 用戶暱稱
-        fitText(ctx, user.globalName, 54, 260, canvas.height / 2 + 10, 400)
+        fitText(ctx, user.globalName||user.username, 54, 260, canvas.height / 2 + 10, 400)
         
         // 頭像
         await drawAvatar(ctx, 45, (canvas.height-90*2)/2, 90, user, guild)
