@@ -33,28 +33,32 @@ module.exports = {
             ]
         })
 
-        let userData = (await query('select level, experience, total_experience from users where user_id = ?', [user.id]))[0]
-        if (!userData) userData = { level: 1, experience: 0, total_experience: 0 }
+        let userData = (await query('select tier, level, experience, total_experience from users where user_id = ?', [user.id]))[0]
+        if (!userData) userData = { tier:0, level: 1, experience: 0, total_experience: 0 }
 
         // 背景
         const canvas = createCanvas(1000, 300)
         const ctx = canvas.getContext('2d')
         const background = await loadImage("./resources/assests/img/rank_background.png")
-        ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
+        ctx.drawImage(background, 0, 0, canvas.width, canvas.height)
 
         // 底塊
         const back_block = {width: canvas.width-30, height: canvas.height-30}
         ctx.fillStyle = "rgba(0, 0, 0, 0.4)"
         ctx.fillRect(15, 15, back_block.width, back_block.height)
 
+        const tier = userData.tier
         const level = userData.level
         const experience = userData.experience
-        const required = Level.required(level)
+        let required = Level.required(level)
+        if (!Number.isFinite(required) || required <= 0) required = 128
 
         // 經驗進度條
         const process = {width: 600, height: 35}
         drawRoundedRectFill(ctx, 255, 180, 700, process.height, 18, "rgb(150, 150, 150)")
-        drawRoundedRectFill(ctx, 255, 180, Math.round((experience/required)*700), process.height, 18, "#00CEF7")
+
+        const ratio = Math.max(0, Math.min(1, experience/required))
+        drawRoundedRectFill(ctx, 255, 180, Math.round(ratio * 700), process.height, 18, "#00CEF7")
         drawRoundedRectStroke(ctx, 255, 180, 700, process.height, 18, "#000000", 2)
 
         // 伺服器名稱
@@ -72,7 +76,36 @@ module.exports = {
         ctx.fillText(`Lv.${level}`, canvas.width-45, canvas.height/2-50)
 
         // 用戶暱稱
-        fitText(ctx, user.globalName||user.username, 54, 260, canvas.height / 2 + 10, 400)
+        const nameText = user.globalName || user.username
+
+        const nameX = 260
+        const nameY = canvas.height / 2 + 10
+        const nameMaxWidth = 400
+
+        const nameMetrics = fitText(ctx, nameText, 54, nameX, nameY, nameMaxWidth)
+
+        // OF
+        if (tier) {
+            const tierIcon = await loadImage(`./resources/assests/img/overflow/OF${tier}.png`)
+
+            let tierSize = Math.round(nameMetrics.fontSize * 0.95)
+            tierSize = Math.max(32, Math.min(tierSize, 58))
+
+            const padding = 14
+            const badgeX = nameX + nameMetrics.width + padding
+
+            const badgeY = nameY - tierSize + Math.round(nameMetrics.fontSize * 0.15)
+
+            const maxBadgeRight = nameX + nameMaxWidth + 10
+            if (badgeX + tierSize > maxBadgeRight) {
+                tierSize = Math.max(24, maxBadgeRight - badgeX)
+            }
+
+            ctx.drawImage(tierIcon, badgeX, badgeY, tierSize, tierSize)
+        }
+
+
+
         
         // 頭像
         await drawAvatar(ctx, 45, (canvas.height-90*2)/2, 90, user, guild)
@@ -122,17 +155,24 @@ function drawRoundedRectFill(ctx, x, y, width, height, radius, fillColor) {
 }
 
 function fitText(ctx, text, initialFontSize, x, y, maxWidth) {
-    let fontSize = initialFontSize;
+    let fontSize = initialFontSize
     ctx.textAlign = 'left'
     ctx.fillStyle = '#ffffff'
 
-    do {
+    while (fontSize > 8) {
         ctx.font = `bold ${fontSize}px Noto Sans TC`
+        const w = ctx.measureText(text).width
+        if (w <= maxWidth) break
         fontSize -= 4
-    } while (ctx.measureText(text).width > maxWidth && fontSize > 0)
+    }
 
+    ctx.font = `bold ${fontSize}px Noto Sans TC`
+    const width = ctx.measureText(text).width
     ctx.fillText(text, x, y)
+
+    return { fontSize, width }
 }
+
 
 function drawExperienceText(ctx, experience, required, x, y) {
     ctx.textAlign = 'right'

@@ -3,7 +3,6 @@ const {devs} = require('../../../config.json')
 const client = require('../../../main')
 const chalk = require('chalk')
 const cooldowns = new Set();
-const { useMainPlayer } = require('discord-player')
 
 /**
  * @param {Client} client
@@ -52,11 +51,9 @@ module.exports = {
 
         try {
             if (command.music) {
-                const player = useMainPlayer()
                 const data = {
                     guild: interaction.guild
                 }
-                await player.context.provide(data, () => command.execute(interaction))
             } else {
                 await command.execute(interaction)
             }

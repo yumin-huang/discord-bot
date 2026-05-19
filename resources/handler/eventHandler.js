@@ -7,7 +7,8 @@ module.exports = (client) => {
 
     for (const folder of eventFolders) {
         const eventsPath = path.join(foldersPath, folder)
-        const eventFiles = fs.readdirSync(eventsPath)
+        const eventFiles = fs.readdirSync(eventsPath).filter(f => f.endsWith('.js'))
+
 
         for (const eventFile of eventFiles) {
             const eventfilePath = path.join(eventsPath, eventFile)

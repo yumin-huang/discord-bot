@@ -31,7 +31,7 @@ module.exports = {
 		if (interaction.options._subcommand==="server") {
 			await interaction.deferReply()
 			const guild = interaction.guild
-			await query('update users set level = default, experience = default, total_experience = default', [])
+			await query('update users set tier = default, level = default, experience = default, total_experience = default', [])
 			.then(async () => {
 				await interaction.editReply({
 					embeds: [
@@ -76,7 +76,7 @@ module.exports = {
 				]
 			})
 
-			await query('update users set level = default, experience = default, total_experience = default where user_id = ?', [user.id])
+			await query('update users set tier = default, level = default, experience = default, total_experience = default where user_id = ?', [user.id])
 			.then(async () => {
 				await interaction.editReply({
 					embeds: [

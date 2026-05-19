@@ -32,9 +32,7 @@ module.exports = {
         let multiplier = (await Role.has(msgUser.id, message.guild.id, config.role.booster)) ? 2 : 1
         let expToGive = getRandomExp(6, 10) * multiplier
 
-        const userData = (await query('select level, experience, total_experience from users where user_id = ?', [msgUser.id]))[0] || {level: 1, experience: 0, total_experience: 0}
-
-        Level.add(msgUser, userData, expToGive, true)
+        Level.add(msgUser, expToGive, true)
 
         addCooldown(msgUser.id)
     }
