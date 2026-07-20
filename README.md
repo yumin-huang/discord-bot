@@ -1,7 +1,7 @@
 # discord-bot
 This Discord bot was developed using discord.js from January 2024 to January 2026. The final major update in early January 2026 remains incomplete, and the project is now officially unmaintained.
 
-![Node.js Version](https://img.shields.io/badge/Node.js-%3E%3D20.11.0-green?logo=nodedotjs)
+![Node.js Version](https://img.shields.io/badge/Node.js-v20.11.0-green?logo=nodedotjs)
 ![discord.js](https://img.shields.io/badge/discord.js-v14.14.1-blue?logo=discord)
 ![MariaDB](https://img.shields.io/badge/MariaDB-10.4.32-003545?logo=mariadb&logoColor=white)
 ![OpenAI](https://img.shields.io/badge/OpenAI-ChatGPT-412991?logo=openai)
