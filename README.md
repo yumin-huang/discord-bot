@@ -1,6 +1,15 @@
 # discord-bot
 This Discord bot was developed using discord.js from January 2024 to January 2026. The final major update in early January 2026 remains incomplete, and the project is now officially unmaintained.
 
+![Node.js Version](https://img.shields.io/badge/Node.js-%3E%3D18.0.0-green?logo=nodedotjs)
+![discord.js](https://img.shields.io/badge/discord.js-v14.14.1-blue?logo=discord)
+![MySQL](https://img.shields.io/badge/MySQL-8.0-orange?logo=mysql)
+![OpenAI](https://img.shields.io/badge/OpenAI-ChatGPT-412991?logo=openai)
+![Status](https://img.shields.io/badge/Status-Unmaintained-red)
+![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-red)
+
+---
+
 ## 🚀 Project Background: Why I Built This
 This project originated from a deep curiosity about the underlying mechanics of Discord’s infrastructure and the realization that existing bots lacked the granular customization I required. Rather than settling for a third-party solution, I chose to develop a bespoke bot from the ground up to explore Node.js asynchronous architecture and real-time event handling.
 
