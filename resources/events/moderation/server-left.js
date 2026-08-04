@@ -30,7 +30,7 @@ module.exports = {
                     {name: "顯示名稱" ,      value: "`" + (event.user.globalName||event.user.username) + "`",       inline: true},
                     {name: "使用者名稱" ,    value: "`" + event.user.username + "`",         inline: false},
                     {name: "使用者ID" ,      value: "`" + event.user.id + "`",               inline: true},
-                    {name: "退出日期" ,      value: "`" + joinTime + "`",                    inline: false},
+                    {name: "加入日期" ,      value: "`" + joinTime + "`",                    inline: false},
                     {name: "是機器人" ,      value: (event.user.bot) ? "是" : "否",          inline: true},
                     {name: "是系統" ,        value: (event.user.system) ? "是" : "否",       inline: false}                   
                 )
