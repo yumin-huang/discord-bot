@@ -1,5 +1,6 @@
 const {ApplicationCommandType, ApplicationCommandOptionType, EmbedBuilder} = require('discord.js')
 const {query} = require('../../database')
+const {Level} = require('../../utils/utils')
 
 module.exports = {
     name: 'experience-reset',
@@ -31,8 +32,10 @@ module.exports = {
 		if (interaction.options._subcommand==="server") {
 			await interaction.deferReply()
 			const guild = interaction.guild
-			await query('update users set tier = default, level = default, experience = default, total_experience = default', [])
+			const ranked = await query('select user_id from users where tier > 0')
+			await query('update users set tier = default, level = default, experience = default, total_experience = default, rev = rev + 1')
 			.then(async () => {
+				for (const row of ranked) await Level.syncRole(row.user_id, 0).catch(() => {}) // 已退出伺服器的成員
 				await interaction.editReply({
 					embeds: [
 						new EmbedBuilder()
@@ -76,7 +79,7 @@ module.exports = {
 				]
 			})
 
-			await query('update users set tier = default, level = default, experience = default, total_experience = default where user_id = ?', [user.id])
+			await Level.update(user, () => ({ tier: 0, level: 1, experience: 0, total_experience: 0 }))
 			.then(async () => {
 				await interaction.editReply({
 					embeds: [

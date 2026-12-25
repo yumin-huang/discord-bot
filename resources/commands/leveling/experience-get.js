@@ -65,7 +65,7 @@ module.exports = {
         ctx.font = 'bold 23px Noto Sans TC'
         ctx.fillStyle = '#ffffff'
         ctx.textAlign = 'center'
-        ctx.fillText('Server Name', 605, 240)
+        ctx.fillText(guild.name, 605, 243, 700)
         
         // 經驗與需求
         drawExperienceText(ctx, experience, required, canvas.width - 45, canvas.height / 2 + 10)

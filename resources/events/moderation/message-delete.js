@@ -11,10 +11,10 @@ module.exports = {
     execute: async (message) => {
 
         if (!message.author||message.author.bot||message.author.system) return
-        if (message.content&&message.content.length>=1204) return
+        if (message.content&&message.content.length>=1024) return
         const msgUser = message.author
         const msgChannel = message.channel
-        const channel = client.channels.cache.get("")
+        const channel = client.channels.cache.get(config.channel.record.text)
 
         let embed = new EmbedBuilder()
         .setColor(0xEFBC21)

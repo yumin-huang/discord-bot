@@ -1,6 +1,5 @@
 const {ApplicationCommandType, ApplicationCommandOptionType, EmbedBuilder, PermissionFlagsBits} = require('discord.js')
-const {query} = require('../../database')
-const {Role, Level} = require('../../utils/utils')
+const {Level, levelFields} = require('../../utils/utils')
 
 module.exports = {
     name: 'experience-set',
@@ -60,42 +59,29 @@ module.exports = {
             ]
         })
 
-        let userData = { level: 1, experience: 0, total_experience: 0 }
-        
-        if (type==="experience") {
-            userData.total_experience += amount
-            userData.experience += amount
-            while (userData.experience>=Level.required(userData.level)) {
-                userData.experience -= Level.required(userData.level)
-                userData.level += 1
-            }
-        }
+        if (type==="level"&&amount>100) return await interaction.editReply({
+            embeds: [
+                new EmbedBuilder()
+                .setColor(0xDC0000)
+                .setTitle("設置失敗")
+                .setDescription(`等級最高為 100 等。`)
+            ]
+        })
 
-        if (type==="level") {
-            for (let i=1;i<amount;i++) {
-                userData.total_experience += Level.required(i)
-            }
-            userData.level = amount
-        }
-	
-		await query('insert into users (user_id, user_name, level, experience, total_experience) values(?, ?, ?, ?, ?) on duplicate key update level = value(level), experience = value(experience), total_experience = value(total_experience)', [user.id, user.username, userData.level, userData.experience, userData.total_experience])
-        .then(async () => {
-            let target = user.id == interaction.user.id ? "您" : `<@${user.id}>`
-            let type_sentence = type=="experience" ? `經驗值至${amount.toLocaleString()}點` : `等級至${amount.toLocaleString()}等`
+        try {
+            const { before, after } = await Level.update(user, data => type==="experience" ? Level.setExperience(data, amount) : Level.setLevel(data, amount), true)
+            const target = user.id === interaction.user.id ? "您" : `<@${user.id}>`
+            const type_sentence = type==="experience" ? `經驗值至${amount.toLocaleString()}點` : `等級至${amount.toLocaleString()}等`
             await interaction.editReply({
                 embeds: [
                     new EmbedBuilder()
                     .setColor(0x00DC00)
                     .setTitle("設置成功")
                     .setDescription(`已成功為${target}設置${type_sentence}。`)
-                    .addFields(
-                        { name: '等級', value: `Lv.${userData.level}`, inline: true },
-                        { name: '經驗值', value: `${userData.experience.toLocaleString()}`, inline: true },
-                        { name: '總經驗值', value: `${userData.total_experience.toLocaleString()}`, inline: false }
-                    )
+                    .addFields(levelFields(before, after))
                 ]
-            })}
-        ).catch(async (error) => {
+            })
+        } catch (error) {
             await interaction.editReply({
                 embeds: [
                     new EmbedBuilder()
@@ -104,6 +90,6 @@ module.exports = {
                     .setDescription(`好像發生了一些錯誤ouo\n${error.message}`)
                 ]
             })
-        })
-	}
+        }
+    }
 }

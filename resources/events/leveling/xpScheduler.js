@@ -19,7 +19,7 @@ function isNightOwl(tSec) {
   const d = new Date(tSec * 1000)
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Taipei',
-    hour12: false,
+    hourCycle: 'h23', // hour12: false 在部分 Node.js 版本會把 0 點寫成 24
     hour: '2-digit'
   }).formatToParts(d).reduce((acc, p) => (acc[p.type] = p.value, acc), {})
   const h = Number(parts.hour)

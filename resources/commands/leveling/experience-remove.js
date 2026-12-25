@@ -1,6 +1,5 @@
 const {ApplicationCommandType, ApplicationCommandOptionType, EmbedBuilder} = require('discord.js')
-const {query} = require('../../database')
-const { Level } = require('../../utils/utils')
+const {Level, levelFields} = require('../../utils/utils')
 
 module.exports = {
     name: 'experience-remove',
@@ -61,7 +60,7 @@ module.exports = {
             ]
         })
 
-        const userData = (await query('select level, experience, total_experience from users where user_id = ?', [user.id]))[0]
+        const userData = await Level.get(user.id)
         
         if (!userData) return await interaction.editReply({
             embeds: [
@@ -71,66 +70,20 @@ module.exports = {
                 .setDescription(`${user.id===interaction.user.id?"您":`<@${user.id}>`}在資料庫沒有相關數據。`)
             ]
         })
-        const oldData = {...userData}
-
-        if (type==="experience") {
-            userData.total_experience = Math.max(0, userData.total_experience-amount)
-            userData.experience = userData.total_experience
-            userData.level = 1
-            while (userData.experience>=Level.required(userData.level)) {
-                userData.experience -= Level.required(userData.level)
-                userData.level += 1
-            }
-        }
-        
-        if (type==="level") {
-            let newLevel = userData.level - amount
-            if (newLevel<1) {
-                userData.level = 1
-                userData.experience = 0
-                userData.total_experience = 0
-            } else {
-                for (let level=userData.level;level>newLevel;level--) {
-                    userData.total_experience -= Level.required(level-1)
-                }
-                userData.experience = userData.total_experience
-                for (let level=1;level<newLevel;level++) {
-                    userData.experience -= Level.required(level)
-                }
-                userData.level = newLevel
-            }
-        }
-
-        await query('insert into users (user_id, user_name, level, experience, total_experience) values(?, ?, ?, ?, ?) on duplicate key update level = value(level), experience = value(experience), total_experience = value(total_experience)', [user.id, user.username, userData.level, userData.experience, userData.total_experience])
-        .then(async () => {
-            let target = user.id == interaction.user.id ? "您" : `<@${user.id}>`
-            let type_sentence = type=="experience" ? `${amount.toLocaleString()}點經驗值` : `${amount.toLocaleString()}個等級`
+        try {
+            const { before, after } = await Level.update(user, data => type==="experience" ? Level.removeExperience(data, amount) : Level.shiftLevel(data, -amount), true)
+            const target = user.id === interaction.user.id ? "您" : `<@${user.id}>`
+            const type_sentence = type==="experience" ? `${amount.toLocaleString()}點經驗值` : `${amount.toLocaleString()}個等級`
             await interaction.editReply({
                 embeds: [
                     new EmbedBuilder()
                     .setColor(0x00DC00)
                     .setTitle("移除成功")
                     .setDescription(`已成功為${target}移除了${type_sentence}。`)
-                    .addFields(
-                        { 
-                            name: '等級',
-                            value: oldData.level === userData.level ? `Lv.${userData.level}` : `Lv.${oldData.level} → Lv.${userData.level}`, 
-                            inline: true 
-                        },
-                        { 
-                            name: '經驗值', 
-                            value: oldData.experience === userData.experience ? `${userData.experience.toLocaleString()}` : `${oldData.experience.toLocaleString()} → ${userData.experience.toLocaleString()}`, 
-                            inline: true 
-                        },
-                        { 
-                            name: '總經驗值', 
-                            value: oldData.total_experience === userData.total_experience ? `${userData.total_experience.toLocaleString()}` : `${oldData.total_experience.toLocaleString()} → ${userData.total_experience.toLocaleString()}`, 
-                            inline: false 
-                        }
-                    )
+                    .addFields(levelFields(before, after))
                 ]
-            })}
-        ).catch(async (error) => {
+            })
+        } catch (error) {
             await interaction.editReply({
                 embeds: [
                     new EmbedBuilder()
@@ -139,6 +92,6 @@ module.exports = {
                     .setDescription(`好像發生了一些錯誤ouo\n${error.message}`)
                 ]
             })
-        })
+        }
     }
 }

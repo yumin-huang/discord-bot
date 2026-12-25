@@ -15,7 +15,7 @@ module.exports = {
         if (oldMessage.content.length>=1024||newMessage.content.length>=1024) return
         const msgUser = newMessage.author
         const msgChannel = newMessage.channel
-        const channel = client.channels.cache.get("")
+        const channel = client.channels.cache.get(config.channel.record.text)
 
         channel.send({embeds: [
             new EmbedBuilder()

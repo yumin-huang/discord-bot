@@ -46,7 +46,7 @@ module.exports = {
             interaction.editReply(`簽到成功！已連續簽到 ${userData.streak + 1} 天`);
         } 
         
-        else if (diffDays <= 5&&missDiffDays>=28&&(Role.has(user.id, config.guildID, config.role.booster)||config.devs.has(user.id))) {
+        else if (diffDays <= 5&&missDiffDays>=28&&((await Role.has(user.id, config.guildID, config.role.booster))||config.devs.includes(user.id))) {
             // 補簽邏輯，最多可以補簽 4 天
             let makeUpDays = diffDays - 1;  // 補簽天數（不包含今天）
             await query('UPDATE checkins SET total_checkins = ?, streak = ?, last_checkin = ?, missed = ? WHERE user_id = ?', 

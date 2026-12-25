@@ -59,7 +59,7 @@ module.exports = {
         const type = interaction.options.getString('type')
         const amount = interaction.options.getInteger('amount')
         const count = interaction.options?.getInteger('count') || 1
-        const group = interaction.options?.getRole('group').id || null
+        const group = interaction.options.getRole('group')?.id || null
 
         const codes = await generateCodes(code_type, type, amount, count, group)
         let sentnece = ''
@@ -69,7 +69,7 @@ module.exports = {
         let description = ''
         if (code_type=='single_use') description = '一次性'
         if (code_type=='multi_use')  description = '多次性'
-        if (group) description += `僅限<@&${group}>使用`
+        if (group) description += `、僅限<@&${group}>使用`
         
         
         await interaction.editReply({
@@ -83,14 +83,13 @@ module.exports = {
     }
 }
 
-let generateArray = []
-
 async function generateCodes(code_type, type, amount, count, group) {
+    let generateArray = []
     let values = []
     let creation_time = new Date()
 
     for (let i=0;i<count;i++) {
-        let code = await generateUniqueCode()
+        let code = await generateUniqueCode(generateArray)
         generateArray.push(code)
         values.push([code, code_type, creation_time, type, amount, group])
     }
@@ -104,24 +103,24 @@ async function generateCodes(code_type, type, amount, count, group) {
 }
 
 
-async function isCodeUnique(code) {
+async function isCodeUnique(code, generateArray) {
     const result = await query(`SELECT code FROM redeem_codes WHERE code = ?`, [code])
     return result.length === 0 && !generateArray.includes(code)
 }
 
-async function generateUniqueCode() {
+async function generateUniqueCode(generateArray) {
     let unique = false
     let newCode = ''
 
     while (!unique) {
-        newCode = generateUniqueCode()
-        unique = await isCodeUnique(newCode)
+        newCode = randomCode()
+        unique = await isCodeUnique(newCode, generateArray)
     }
 
     return newCode
 }
 
-function generateUniqueCode() {
+function randomCode() {
     const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
     let result = 'BOT'
 

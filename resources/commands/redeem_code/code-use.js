@@ -1,6 +1,6 @@
 const {ApplicationCommandType, ApplicationCommandOptionType, EmbedBuilder} = require('discord.js')
 const {query} = require('../../database')
-const {Level, Role} = require('../../utils/utils')
+const {Level, Role, levelFields} = require('../../utils/utils')
 
 module.exports = {
     name: 'code-use',
@@ -11,6 +11,7 @@ module.exports = {
             name: "code",
             description: "兌換碼",
             type: ApplicationCommandOptionType.String,
+            required: true
         }
     ],
     execute: async (interaction) => {
@@ -83,60 +84,25 @@ module.exports = {
             ]
         })
 
-        const userData = (await query('select * from users where user_id = ?', [user.id]))[0] || { level: 1, experience: 0, total_experience: 0 }
-        const oldData = userData
+        const { type, amount, code_type } = result[0]
 
-        if (result[0].type==="experience") {
-            userData.total_experience += result[0].amount
-            userData.experience = userData.total_experience
-            userData.level = 1
-            while (userData.experience>=Level.required(userData.level)) {
-                userData.experience -= Level.required(userData.level)
-                userData.level += 1
-            }
-        }
+        try {
+            if (code_type=="single_use") await query('update redeem_codes set use_count = use_count + 1, status = 0 where code = ?', [code])
+            if (code_type=="multi_use")  await query('update redeem_codes set use_count = use_count + 1 where code = ?', [code])
+            await query('insert into code_activations (user_id, code, activation_time) values(?, ?, ?)', [user.id, code, new Date()])
 
-        if (result[0].type==="level") {
-            for (let i=userData.level;i<userData.level+result[0].amount;i++) {
-                userData.total_experience += Level.required(i)
-            }
-            userData.level+=result[0].amount
-        }
-
-        const date = new Date()
-        if (result[0].code_type=="single_use") await query('update redeem_codes set use_count = use_count + 1, status = 0 where code = ?', [code])
-        if (result[0].code_type=="multi_use")  await query('update redeem_codes set use_count = use_count + 1 where code = ?', [code])
-        await query('insert into code_activations (user_id, code, activation_time) values(?, ?, ?)', [user.id, code, date])
-        await query('insert into users (user_id, user_name, level, experience, total_experience) values(?, ?, ?, ?, ?) on duplicate key update level = value(level), experience = value(experience), total_experience = value(total_experience)', [user.id, user.username, userData.level, userData.experience, userData.total_experience])
-        .then(async () => {
-            let target = user.id == interaction.user.id ? "您" : `<@${user.id}>`
-            let type_sentence = result[0].type=="experience" ? `${result[0].amount.toLocaleString()}點經驗值` : `${result[0].amount.toLocaleString()}個等級`
+            const { before, after } = await Level.update(user, data => type==="experience" ? Level.addExperience(data, amount) : Level.shiftLevel(data, amount), true)
+            const type_sentence = type==="experience" ? `${amount.toLocaleString()}點經驗值` : `${amount.toLocaleString()}個等級`
             await interaction.editReply({
                 embeds: [
                     new EmbedBuilder()
                     .setColor(0x00DC00)
                     .setTitle("代碼使用成功")
-                    .setDescription(`已成功為${target}增加了${type_sentence}。`)
-                    .addFields(
-                        { 
-                            name: '等級', 
-                            value: oldData.level === userData.level ? `Lv.${userData.level}` : `Lv.${oldData.level} → Lv.${userData.level}`, 
-                            inline: true 
-                        },
-                        { 
-                            name: '經驗值', 
-                            value: oldData.experience === userData.experience ? `${userData.experience.toLocaleString()}` : `${oldData.experience.toLocaleString()} → ${userData.experience.toLocaleString()}`, 
-                            inline: true 
-                        },
-                        { 
-                            name: '總經驗值', 
-                            value: oldData.total_experience === userData.total_experience ? `${userData.total_experience.toLocaleString()}` : `${oldData.total_experience.toLocaleString()} → ${userData.total_experience.toLocaleString()}`, 
-                            inline: false 
-                        }
-                    )
+                    .setDescription(`已成功為您增加了${type_sentence}。`)
+                    .addFields(levelFields(before, after))
                 ]
-            })}
-        ).catch(async (error) => {
+            })
+        } catch (error) {
             await interaction.editReply({
                 embeds: [
                     new EmbedBuilder()
@@ -145,6 +111,6 @@ module.exports = {
                     .setDescription(`好像發生了一些錯誤ouo\n${error.message}`)
                 ]
             })
-        })
+        }
     }
 }
