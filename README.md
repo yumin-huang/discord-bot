@@ -1,39 +1,91 @@
-# discord-bot
-This Discord bot was developed using discord.js from January 2024 to January 2026. The final major update in early January 2026 remains incomplete, and the project is now officially unmaintained.
+# Discord Bot
 
-## 🚀 Project Background: Why I Built This
-This project originated from a deep curiosity about the underlying mechanics of Discord’s infrastructure and the realization that existing bots lacked the granular customization I required. Rather than settling for a third-party solution, I chose to develop a bespoke bot from the ground up to explore Node.js asynchronous architecture and real-time event handling.
+A Discord bot for a single community server: activity logs, a leveling system, daily check-ins and redeem codes. The bot's messages are in Traditional Chinese.
 
-## ✨ Core Functionalities
-1. Advanced Server Orchestration & Logging
-Comprehensive Event Tracking: Developed a centralized logging system that monitors member lifecycle events (joins/leaves), voice state transitions, message deletions, and role assignments.
+Built with Node.js, discord.js 14 and MariaDB, from January 2024 to January 2026.
 
-Audit Persistence: Designed to provide administrators with a transparent audit trail of server activity.
+> This project is no longer maintained. The last major update was never finished.
 
-2. Gamified XP & "Overflow" Leveling System
-Multi-Modal Engagement: Users earn experience points (XP) through both text interactions and voice channel participation.
+## Features
 
-CS-Inspired Logic: Implemented an "Overflow" mechanic—inspired by computer science overflow principles—where reaching specific XP thresholds triggers state changes and level advancement.
+### Logs
 
-3. LLM Integration
-GPT-Powered Interaction: Seamlessly integrated the OpenAI ChatGPT API to provide intelligent, context-aware responses directly within Discord channels.
+Each of these is posted to a log channel:
 
-## 🧠 Engineering Challenges & Solutions
-1. Navigating Breaking Changes (discord.js v14.14.1)
-When development began, discord.js v14.14.1 had just been released, introducing a paradigm shift in how application commands were registered.
+- Members joining and leaving the server
+- Members joining, leaving and switching voice channels
+- Edited and deleted messages
+- Role, nickname, username, display name and avatar changes
+- Bans and unbans
 
-The Problem: Official documentation was sparse, and community resources for this specific version were virtually non-existent.
+The bot also warns members who join, leave or switch voice channels 4 times within 6 seconds. Administrators are exempt.
 
-The Solution: Through 48 hours of intensive trial-and-error and deep-diving into the library's source code, I successfully reverse-engineered the command registration flow, ensuring the bot remained compliant with Discord's latest API requirements.
+### Leveling
 
-2. Time-Sliced Voice XP Optimization
-Initially, voice XP was calculated using a simple LeaveTime - JoinTime timestamp logic. However, this method made it impossible to apply dynamic multipliers (e.g., higher XP during "Night Owl" hours from 1 AM to 5 AM).
+| Source | XP |
+|---|---|
+| Text message | 6–10 at random, at most once per minute; doubled for server boosters |
+| Voice channel | 5 per minute plus bonuses, up to 3,600 per day |
 
-The Engineering Shift: I pivoted to a time-slicing (bucket) approach. As seen in the xpScheduler.js and voice-xp.js modules, the bot now heartbeats every minute to track active sessions.
+Voice XP is calculated every minute from the state of the channel at that moment:
 
-Performance vs. Precision: By dividing time into 60-second "buckets" and using a scheduler to batch-update the database, I achieved high-precision reward scaling (Night Owl, Weekend, and Party bonuses) without the performance overhead of constant database writes.
+| Condition | Effect |
+|---|---|
+| 3 / 4 / 5 or more people in the channel | +10% / +20% / +25% |
+| Server booster | +20% |
+| Streaming or camera on | +10% |
+| 00:00–05:00 (Taipei time) | +10% |
+| Weekend | +10% |
+| Muted | Only 30% of the XP |
+| Deafened, or in the AFK channel | No XP |
 
-## 🛠 Development Methodology
-Tech Stack: Node.js, discord.js v14, MySQL (Database), OpenAI API.
+Bonuses add up and the result is rounded down, so a single +10% bonus makes no difference on its own.
 
-AI-Assisted Development: This project utilized a collaborative approach with AI tools. I acted as the Lead Architect, defining the system logic, database schema, and handling complex debugging, while leveraging AI to accelerate boilerplate generation and optimize specific algorithmic efficiency.
+**Overflow:** reaching level 100 resets the member to level 1 and gives them an Overflow badge and role. There are 8 Overflow tiers; at the last one, the level stops at 100.
+
+### Other
+
+- **Daily check-in:** counts consecutive days. Server boosters can make up for as many as 4 missed days, once every 28 days.
+- **Redeem codes:** single-use or multi-use codes that give XP or levels, optionally limited to one role.
+- **Statistics:** messages sent and time spent in voice channels.
+- **ChatGPT:** ask a question with `!gpt <question>` in the chosen channel. Each question is answered on its own, without earlier messages.
+
+## Commands
+
+| Command | Description | Who can use it |
+|---|---|---|
+| `/experience-get` | Show a member's level card | Everyone |
+| `/statistics-get` | Show a member's statistics | Everyone |
+| `/dailycheck` | Check in for the day | Everyone |
+| `/code-use` | Redeem a code | Everyone |
+| `/clear` | Delete up to 100 messages, optionally from one member | Administrators |
+| `/experience-add` | Add XP or levels | Developers |
+| `/experience-remove` | Remove XP or levels | Developers |
+| `/experience-set` | Set XP or level | Developers |
+| `/experience-reset` | Reset one member or the whole server | Developers |
+| `/code-generate` | Generate redeem codes | Developers |
+
+"Developers" are the user IDs listed under `devs` in `config.json`.
+
+## Setup
+
+Requires Node.js (developed on 20.11) and MariaDB.
+
+1. Run `npm install`.
+2. Create the database and tables with `schema.sql`: `mariadb -u root -p < schema.sql`.
+3. In the Discord Developer Portal, turn on the Presence, Server Members and Message Content intents.
+4. Fill in `config.json`: the bot token, server ID, client ID, developer IDs, role IDs and channel IDs.
+5. Set the database connection in `resources/database.js`. The default is the `discord` database on `127.0.0.1`.
+6. To use `!gpt`, put an OpenAI API key in `resources/events/utilities/gpt.js`.
+7. Install the fonts in `resources/assests/fonts` on the system. The level card uses them.
+8. Run `node main.js`. An `ecosystem.config.js` for PM2 is also included.
+
+Do not commit your token, API key or database password.
+
+## History
+
+This bot was first uploaded to GitHub in May 2026. Before that, versions were kept as backups on Google Drive. The commits from March 2024 to April 2025 were restored from those backups in December 2026 and use the dates of the backups. Private content, such as tokens and IDs, was removed from them.
+
+## License
+
+All rights reserved.
